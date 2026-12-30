@@ -20,12 +20,16 @@ public class RpcTransport : IDisposable
         this.apiKey = apiKey;
         var (endpoint, _) = ParseTarget(url);
 
-        var handler = new SocketsHttpHandler
-        {
-            EnableMultipleHttp2Connections = true,
-            KeepAlivePingDelay = TimeSpan.FromSeconds(310),
-            KeepAlivePingTimeout = TimeSpan.FromSeconds(20),
-        };
+#if !NET5_0_OR_GREATER
+        // .NET Core 3.x downgrades cleartext HTTP/2 to HTTP/1.1 unless this switch is enabled.
+        AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
+#endif
+        var handler = new SocketsHttpHandler();
+#if NET5_0_OR_GREATER
+        handler.EnableMultipleHttp2Connections = true;
+        handler.KeepAlivePingDelay = TimeSpan.FromSeconds(310);
+        handler.KeepAlivePingTimeout = TimeSpan.FromSeconds(20);
+#endif
         var httpClient = new HttpClient(handler);
         httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("kariz-sdk-dotnet");
 

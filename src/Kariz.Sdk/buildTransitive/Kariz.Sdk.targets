@@ -1,0 +1,7 @@
+<Project>
+  <!-- Grpc.Net.Client 2.85 pulls 8.0.x BCL packages whose netstandard2.x DLLs run on .NET Core 3.1
+       but emit a lifecycle warning for target frameworks older than .NET 6. -->
+  <PropertyGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp' And $([MSBuild]::VersionLessThan('$(TargetFrameworkVersion)', '6.0'))">
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+  </PropertyGroup>
+</Project>

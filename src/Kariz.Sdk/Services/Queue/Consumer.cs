@@ -96,14 +96,14 @@ internal sealed class ConsumerWorker<T> : IWorker
     private readonly int leaseMs;
     private readonly Action<Exception> onError;
     private readonly CancellationTokenSource abort = new();
-    private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource<bool> closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly object sync = new();
     private readonly HashSet<LeaseKeeper> keepers = new();
 
     private AsyncDuplexStreamingCall<QueueProto.ConsumeRequest, QueueProto.ConsumeResponse>? stream;
     private Task? loop;
     private Task? closePromise;
-    private TaskCompletionSource? idle;
+    private TaskCompletionSource<bool>? idle;
     private int inflight;
     private bool closing;
 
@@ -140,7 +140,7 @@ internal sealed class ConsumerWorker<T> : IWorker
 
     internal void Start() => loop = RunAsync().ContinueWith(task =>
     {
-        if (closePromise is null) closed.TrySetResult();
+        if (closePromise is null) closed.TrySetResult(true);
         return task;
     }, TaskScheduler.Default).Unwrap();
 
@@ -159,7 +159,7 @@ internal sealed class ConsumerWorker<T> : IWorker
         if (Volatile.Read(ref inflight) > 0)
         {
             Task idleTask;
-            lock (sync) idle ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            lock (sync) idle ??= new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             idleTask = idle.Task;
             await Task.WhenAny(idleTask, Task.Delay(timeoutMs)).ConfigureAwait(false);
         }
@@ -183,7 +183,7 @@ internal sealed class ConsumerWorker<T> : IWorker
         if (loop is not null) await Task.WhenAny(loop, Task.Delay(2000)).ConfigureAwait(false);
         lock (sync) stream?.Dispose();
         if (loop is not null) await loop.ConfigureAwait(false);
-        closed.TrySetResult();
+        closed.TrySetResult(true);
     }
 
     private void Report(Exception error)
@@ -316,9 +316,9 @@ internal sealed class ConsumerWorker<T> : IWorker
             {
                 if (Interlocked.Decrement(ref inflight) == 0)
                 {
-                    TaskCompletionSource? localIdle;
+                    TaskCompletionSource<bool>? localIdle;
                     lock (sync) localIdle = idle;
-                    localIdle?.TrySetResult();
+                    localIdle?.TrySetResult(true);
                 }
             }
         });

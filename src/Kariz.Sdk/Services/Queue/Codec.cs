@@ -6,7 +6,15 @@ namespace Kariz.Sdk.Services.Queue;
 internal static class Codec
 {
     internal const int MaxPayloadBytes = 5_000_000;
+#if NET5_0_OR_GREATER
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+#else
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true,
+    };
+#endif
 
     internal static (byte[] Payload, string ContentType) Encode(object? data)
     {

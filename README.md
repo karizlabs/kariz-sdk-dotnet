@@ -2,7 +2,7 @@
 
 The official KARIZ Queue client for .NET. Publish messages, run workers, manage queues, and inspect or redrive dead letters.
 
-- **.NET:** 8.0 or 10.0 (`net8.0;net10.0`)
+- **.NET:** .NET Core 3.1 and later (including .NET 5, 6, 7, 8, 9, 10, and future releases)
 - **Transport:** gRPC with TLS; local endpoints use insecure gRPC
 - **Delivery:** at least once, with retries and dead-letter support
 

@@ -15,6 +15,13 @@ internal static class Util
         }
     }
 
+    private static readonly Random Rng = new();
+
+    private static double NextDouble()
+    {
+        lock (Rng) return Rng.NextDouble();
+    }
+
     /// <summary>Randomizes a delay by +/-25%.</summary>
-    internal static int Jitter(int ms) => (int)(ms * (0.75 + Random.Shared.NextDouble() * 0.5));
+    internal static int Jitter(int ms) => (int)(ms * (0.75 + NextDouble() * 0.5));
 }
