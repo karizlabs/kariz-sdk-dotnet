@@ -88,14 +88,19 @@ public class RpcTransport : IDisposable
             headers: CreateMetadata(),
             deadline: DateTime.UtcNow.AddMilliseconds(timeoutMs),
             cancellationToken: cts.Token);
-        return await InvokeAsync(call(request, options)).ConfigureAwait(false);
+        return await InvokeAsync(call(request, options), cancellationToken).ConfigureAwait(false);
     }
 
-    private static async Task<TResponse> InvokeAsync<TResponse>(AsyncUnaryCall<TResponse> call)
+    private static async Task<TResponse> InvokeAsync<TResponse>(
+        AsyncUnaryCall<TResponse> call, CancellationToken cancellationToken)
     {
         try
         {
             return await call.ResponseAsync.ConfigureAwait(false);
+        }
+        catch (RpcException error) when (cancellationToken.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(error.Message, error, cancellationToken);
         }
         catch (RpcException error)
         {

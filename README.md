@@ -43,7 +43,7 @@ await kariz.CloseAsync();
 
 Replace the placeholder with your API key; never commit a real key to source control. `SendEmailAsync` represents your application code. The queue must exist before publishing or consuming.
 
-Without a type argument, `Consume` exposes JSON payloads as `System.Text.Json.JsonElement`, text as `string`, and other content types as `byte[]`. Use the generic overload to deserialize JSON into your own type (JSON property names must match `T`, or use `[JsonPropertyName]`):
+Without a type argument, `Consume` exposes JSON payloads as `System.Text.Json.JsonElement`, text as `string`, and other content types as `byte[]`. Use the generic overload to deserialize JSON into your own type (JSON names are camelCase and matched case-insensitively; use `[JsonPropertyName]` for other names):
 
 ```csharp
 public sealed record WelcomeEmail(

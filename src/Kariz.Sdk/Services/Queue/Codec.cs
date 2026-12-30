@@ -6,6 +6,7 @@ namespace Kariz.Sdk.Services.Queue;
 internal static class Codec
 {
     internal const int MaxPayloadBytes = 5_000_000;
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     internal static (byte[] Payload, string ContentType) Encode(object? data)
     {
@@ -29,7 +30,7 @@ internal static class Codec
             default:
                 try
                 {
-                    payload = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(data));
+                    payload = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(data, Json));
                 }
                 catch (Exception error) when (error is JsonException or NotSupportedException)
                 {
@@ -54,7 +55,7 @@ internal static class Codec
         var type = contentType.Split(';')[0].Trim().ToLowerInvariant();
         if (type == "application/json" || type.EndsWith("+json", StringComparison.Ordinal))
         {
-            return JsonSerializer.Deserialize<T>(payload);
+            return JsonSerializer.Deserialize<T>(payload, Json);
         }
         if (type.StartsWith("text/", StringComparison.Ordinal))
         {

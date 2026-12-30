@@ -289,7 +289,7 @@ internal static class Management
         }
         catch
         {
-            data = (T)(object)body;
+            data = body is T raw ? raw : default;
         }
         return new DeadLetterWithData<T>(
             letter.MessageId, letter.GroupId, letter.ContentType, letter.PayloadSize, letter.Headers,

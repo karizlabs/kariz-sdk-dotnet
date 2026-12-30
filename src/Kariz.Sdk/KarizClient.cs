@@ -15,6 +15,7 @@ public sealed class KarizClient : IAsyncDisposable
     private readonly QueueTransport transport;
     private readonly HashSet<IWorker> workers = new();
     private readonly object sync = new();
+    private bool closed;
 
     public KarizClient(KarizOptions? options = null)
     {
@@ -35,7 +36,12 @@ public sealed class KarizClient : IAsyncDisposable
     /// <summary>Gets a handle for a queue by name. The queue must exist before publishing or consuming.</summary>
     public QueueClient Queue(string name) => new(transport, name, worker =>
     {
-        lock (sync) workers.Add(worker);
+        lock (sync)
+        {
+            if (closed) throw new KarizError(KarizErrorCode.Closed, "the client is closed");
+            workers.Add(worker);
+        }
+
         _ = worker.Closed.ContinueWith(_ =>
         {
             lock (sync) workers.Remove(worker);
@@ -51,7 +57,12 @@ public sealed class KarizClient : IAsyncDisposable
     public async Task CloseAsync(int timeoutMs = 30_000)
     {
         IWorker[] snapshot;
-        lock (sync) snapshot = workers.ToArray();
+        lock (sync)
+        {
+            closed = true;
+            snapshot = workers.ToArray();
+        }
+
         await Task.WhenAll(snapshot.Select(worker => worker.CloseAsync(timeoutMs))).ConfigureAwait(false);
         transport.Dispose();
     }
