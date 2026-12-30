@@ -1,0 +1,8 @@
+bin/
+obj/
+*.nupkg
+*.snupkg
+.DS_Store
+/.idea/
+TestResults/
+artifacts/
