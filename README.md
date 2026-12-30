@@ -69,8 +69,6 @@ Create an API key and configure its permissions in the KARIZ platform, then pass
 | Create a queue | `queue:create` |
 | Manage queues and dead letters | `queue:manage` |
 
-`ApiKey` defaults to the `KARIZ_API_KEY` environment variable. `Url` defaults to `KARIZ_URL`, then `KARIZ_QUEUE_URL`, then `kariz.net:443`. TLS is used unless the endpoint is local (`localhost`, `127.0.0.1`, `[::1]`), or an explicit `http://` or `https://` scheme is given.
-
 ## Publishing messages
 
 `SendAsync` accepts JSON-serializable objects, strings, `byte[]`, or `ReadOnlyMemory<byte>`:
