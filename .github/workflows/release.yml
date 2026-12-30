@@ -38,7 +38,7 @@ jobs:
         id: login
         uses: NuGet/login@v1
         with:
-          user: kariz
+          user: aeza8i
       - name: Push to NuGet.org
         run: |
           dotnet nuget push "./artifacts/*.nupkg" \
